@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ============================================================
+       EDITABLE PAGE TITLE
+       Change the text below to update the browser tab title.
+       ============================================================ -->
+  <title>Welcome Ceremony — Faculty of Management Studies | Rajarata University of Sri Lanka</title>
+
+  <!-- Optional Google Fonts for cinematic serif & clean sans typography.
+       Fallback fonts are configured in CSS if viewed offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       1. EDITABLE COLOR PALETTE & THEME VARIABLES
+       Modify these hex codes to customize the invitation theme.
+       ============================================================ */
+    :root {
+      --bg-deep: #101014;         /* Deep black background */
+      --burgundy: #541D2B;        /* Dark burgundy atmospheric tone */
+      --crimson: #B72F42;         /* Rich crimson highlight */
+      --gold: #D8B66A;            /* Antique gold accent */
+      --gold-soft: #E8CF93;       /* Soft gold highlight for gleams */
+      --gold-dim: rgba(216, 182, 106, 0.32);
+      --ivory: #F4EFE8;           /* Warm white primary text */
+      --ivory-muted: rgba(244, 239, 232, 0.72);
+      --ivory-soft: rgba(244, 239, 232, 0.50);
+
+      /* Typography */
+      --font-display: 'Cinzel', 'Trajan Pro', Georgia, 'Times New Roman', serif;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+      /* Motion Timing (edit speeds here if desired) */
+      --transition-speed: 1150ms;
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ============================================================
+       2. BASE RESET & FULL-VIEWPORT CANVAS
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden; /* Controlled per-page so details page scrolls cleanly on small screens */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle film grain texture overlay for cinema-poster realism */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient floating dust particles canvas (powered by vanilla JS below) */
+    #dust-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Outer cinema vignette */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 70% at 50% 48%, transparent 32%, rgba(16, 16, 20, 0.78) 78%, rgba(10, 10, 13, 0.96) 100%);
+    }
+
+    /* Subtle top & bottom theatrical letterbox hairline borders */
+    .letterbox-frame {
+      position: fixed;
+      inset: 14px;
+      z-index: 50;
+      pointer-events: none;
+      border: 1px solid rgba(216, 182, 106, 0.14);
+    }
+
+    @media (min-width: 768px) {
+      .letterbox-frame {
+        inset: 22px;
+      }
+    }
+
+    /* ============================================================
+       3. PAGE TRANSITION — CINEMATIC ZOOM & ANAMORPHIC LIGHT SWEEP
+       ============================================================ */
+    .light-sweep {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .light-sweep::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -65%;
+      width: 55%;
+      height: 160%;
+      transform: skewX(-24deg);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(183, 47, 66, 0.10) 20%,
+        rgba(216, 182, 106, 0.32) 44%,
+        rgba(244, 239, 232, 0.72) 50%,
+        rgba(216, 182, 106, 0.38) 56%,
+        rgba(183, 47, 66, 0.12) 78%,
+        transparent 100%
+      );
+      filter: blur(18px);
+    }
+
+    .light-sweep.sweeping {
+      opacity: 1;
+    }
+
+    .light-sweep.sweeping::before {
+      animation: anamorphicSweep 1.15s var(--ease-cinematic) forwards;
+    }
+
+    /* Subtle dark flash behind sweep for smooth cut feel */
+    .light-sweep-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(216, 182, 106, 0.18), rgba(16, 16, 20, 0.92) 70%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .light-sweep-veil.active {
+      opacity: 1;
+    }
+
+    @keyframes anamorphicSweep {
+      0%   { left: -65%; opacity: 0.2; }
+      35%  { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+
+    /* Shared Page Layer Behavior */
+    .page {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.06);
+      transition:
+        opacity var(--transition-speed) var(--ease-cinematic),
+        transform var(--transition-speed) var(--ease-cinematic),
+        visibility 0s linear var(--transition-speed);
+    }
+
+    .page.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition:
+        opacity var(--transition-speed) var(--ease-cinematic),
+        transform var(--transition-speed) var(--ease-cinematic),
+        visibility 0s linear 0s;
+    }
+
+    .page.is-zooming-out {
+      opacity: 0;
+      transform: scale(1.18);
+      filter: blur(4px);
+    }
+
+    /* ============================================================
+       4. PAGE 1: WELCOME PAGE
+       ============================================================ */
+    #page-welcome {
+      background:
+        radial-gradient(ellipse 68% 62% at 50% 42%, rgba(84, 29, 43, 0.56) 0%, rgba(16, 16, 20, 0.94) 68%, var(--bg-deep) 100%);
+      overflow: hidden;
+    }
+
+    /* Slow cinematic camera zoom on the backdrop aura */
+    .welcome-backdrop {
+      position: absolute;
+      inset: -8%;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(183, 47, 66, 0.22) 0%, rgba(84, 29, 43, 0.26) 28%, transparent 62%),
+        conic-gradient(from 180deg at 50% -10%, transparent 0deg, rgba(244, 239, 232, 0.04) 15deg, rgba(216, 182, 106, 0.06) 28deg, transparent 48deg, transparent 312deg, rgba(216, 182, 106, 0.05) 334deg, transparent 360deg);
+      animation: slowZoomBreath 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    /* Overhead dramatic spotlight cone illuminating center stage */
+    .spotlight-cone {
+      position: absolute;
+      top: -18%;
+      left: 50%;
+      width: min(92vw, 960px);
+      height: 120%;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse 48% 58% at 50% 24%,
+        rgba(244, 239, 232, 0.14) 0%,
+        rgba(216, 182, 106, 0.09) 30%,
+        rgba(84, 29, 43, 0.06) 58%,
+        transparent 78%
+      );
+      filter: blur(22px);
+      z-index: 2;
+      pointer-events: none;
+      animation: spotlightPulse 9s ease-in-out infinite alternate;
+    }
+
+    /* Soft horizontal floor glow / horizon flare */
+    .horizon-flare {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(86vw, 760px);
+      height: 1px;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, transparent 0%, rgba(216, 182, 106, 0.35) 50%, transparent 100%);
+      box-shadow: 0 0 28px 2px rgba(216, 182, 106, 0.18), 0 0 60px 8px rgba(183, 47, 66, 0.14);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+      animation: flareReveal 2.6s var(--ease-cinematic) 0.5s forwards;
+    }
+
+    /* Main centered content container */
+    .welcome-content {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 980px;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Dramatic glowing halo behind the central emblem/heading */
+    .center-glow-orb {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: clamp(1.2rem, 2.8vh, 2rem);
+    }
+
+    .center-glow-orb::before {
+      content: "";
+      position: absolute;
+      width: clamp(220px, 38vw, 420px);
+      height: clamp(220px, 38vw, 420px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(216, 182, 106, 0.24) 0%,
+        rgba(183, 47, 66, 0.26) 34%,
+        rgba(84, 29, 43, 0.16) 58%,
+        transparent 74%
+      );
+      filter: blur(26px);
+      z-index: -1;
+      animation: haloBreath 7s ease-in-out infinite alternate;
+    }
+
+    /* Ornate minimalist movie-poster crest ring */
+    .crest-emblem {
+      width: clamp(78px, 12vw, 104px);
+      height: clamp(78px, 12vw, 104px);
+      opacity: 0;
+      transform: scale(0.84) translateY(12px);
+      animation: fadeUpZoom 1.6s var(--ease-cinematic) 0.15s forwards;
+      filter: drop-shadow(0 0 18px rgba(216, 182, 106, 0.35));
+    }
+
+    .eyebrow-university {
+      font-family: var(--font-display);
+      font-size: clamp(0.76rem, 1.45vw, 0.96rem);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.55rem;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 1.3s var(--ease-cinematic) 0.45s forwards;
+      text-shadow: 0 2px 18px rgba(216, 182, 106, 0.25);
+    }
+
+    .eyebrow-faculty {
+      font-family: var(--font-sans);
+      font-size: clamp(0.68rem, 1.15vw, 0.80rem);
+      font-weight: 400;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--ivory-muted);
+      margin-bottom: clamp(1.3rem, 3.2vh, 2.2rem);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 1.3s var(--ease-cinematic) 0.65s forwards;
+    }
+
+    /* Cinematic Title Heading with letter-by-letter animation container */
+    .welcome-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.15rem, 6.2vw, 4.9rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      margin-bottom: 0.9rem;
+      text-shadow:
+        0 6px 32px rgba(16, 16, 20, 0.85),
+        0 0 42px rgba(216, 182, 106, 0.18);
+    }
+
+    .welcome-title .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(22px) scale(0.95);
+      filter: blur(6px);
+      animation: cinematicCharReveal 1.05s var(--ease-cinematic) forwards;
+    }
+
+    /* Subtle gold gradient accent on the second word line */
+    .welcome-title .line-gold {
+      display: block;
+      margin-top: 0.12em;
+      background: linear-gradient(180deg, #F6E6BC 0%, #D8B66A 58%, #A98640 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .welcome-title .line-gold .char {
+      background: inherit;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .welcome-batch-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.35rem;
+      margin-bottom: clamp(2rem, 5vh, 3.2rem);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 1.4s var(--ease-cinematic) 1.65s forwards;
+    }
+
+    .welcome-batch-line::before,
+    .welcome-batch-line::after {
+      content: "";
+      display: block;
+      width: clamp(28px, 6vw, 68px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--crimson), var(--gold));
+    }
+
+    .welcome-batch-line::after {
+      background: linear-gradient(90deg, var(--gold), var(--crimson), transparent);
+    }
+
+    .welcome-batch-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      letter-spacing: 0.12em;
+      color: var(--ivory-muted);
+    }
+
+    /* Premium "Discover Invitation" CTA Button */
+    .cta-wrap {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 1.4s var(--ease-cinematic) 1.95s forwards;
+    }
+
+    .btn-discover {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1.05rem 2.55rem;
+      background: linear-gradient(135deg, rgba(84, 29, 43, 0.55) 0%, rgba(16, 16, 20, 0.78) 100%);
+      border: 1px solid var(--gold);
+      color: var(--ivory);
+      font-family: var(--font-display);
+      font-size: clamp(0.76rem, 1.25vw, 0.88rem);
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      outline: none;
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(216, 182, 106, 0.18),
+        0 0 24px rgba(183, 47, 66, 0.18);
+      transition: transform 0.45s var(--ease-cinematic), box-shadow 0.45s var(--ease-cinematic), border-color 0.45s ease;
+    }
+
+    .btn-discover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(216, 182, 106, 0.32) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.85s var(--ease-cinematic);
+    }
+
+    .btn-discover:hover,
+    .btn-discover:focus-visible {
+      transform: translateY(-3px) scale(1.02);
+      border-color: var(--gold-soft);
+      box-shadow:
+        0 16px 42px rgba(0, 0, 0, 0.65),
+        0 0 32px rgba(216, 182, 106, 0.32),
+        0 0 54px rgba(183, 47, 66, 0.32);
+    }
+
+    .btn-discover:hover::before,
+    .btn-discover:focus-visible::before {
+      transform: translateX(120%);
+    }
+
+    .btn-discover:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .btn-discover svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--gold);
+      transition: transform 0.4s var(--ease-cinematic);
+    }
+
+    .btn-discover:hover svg {
+      transform: translateX(5px);
+    }
+
+    /* Subtle bottom premiere credit line */
+    .welcome-footer-cue {
+      position: absolute;
+      bottom: clamp(28px, 4.5vh, 42px);
+      left: 0;
+      right: 0;
+      text-align: center;
+      transform: translateY(14px);
+      z-index: 15;
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--ivory-soft);
+      white-space: nowrap;
+      opacity: 0;
+      animation: fadeUp 1.5s var(--ease-cinematic) 2.2s forwards;
+    }
+
+    /* ============================================================
+       5. PAGE 2: INVITATION DETAILS PAGE (FILM PREMIERE CARD)
+       ============================================================ */
+    #page-details {
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 25%, rgba(84, 29, 43, 0.50) 0%, rgba(16, 16, 20, 0.96) 72%),
+        linear-gradient(180deg, #101014 0%, #190D12 50%, #101014 100%);
+      overflow-y: auto;
+      overflow-x: hidden;
+      align-items: safe center;
+      padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 3vw, 2rem);
+    }
+
+    /* Soft ambient backdrop spotlight on details page */
+    .details-aura {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 900px);
+      height: min(92vh, 900px);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(183, 47, 66, 0.16) 0%, rgba(216, 182, 106, 0.08) 32%, transparent 68%);
+      filter: blur(36px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Film Premiere Invitation Card */
+    .invitation-card {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+      padding: clamp(2.1rem, 5vw, 3.8rem) clamp(1.4rem, 5vw, 3.6rem);
+      background:
+        linear-gradient(170deg, rgba(28, 17, 22, 0.92) 0%, rgba(16, 16, 20, 0.96) 46%, rgba(34, 15, 22, 0.92) 100%);
+      border: 1px solid rgba(216, 182, 106, 0.42);
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.78),
+        0 0 65px rgba(84, 29, 43, 0.32),
+        inset 0 0 0 1px rgba(216, 182, 106, 0.12);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Inner double hairline border frame */
+    .invitation-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(216, 182, 106, 0.22);
+      pointer-events: none;
+    }
+
+    /* Subtle top crimson-to-gold premiere accent bar */
+    .invitation-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--crimson), var(--gold), var(--crimson), transparent);
+    }
+
+    /* Corner filigree ornaments */
+    .corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .corner-tl { top: 18px; left: 18px; }
+    .corner-tr { top: 18px; right: 18px; transform: scaleX(-1); }
+    .corner-bl { bottom: 18px; left: 18px; transform: scaleY(-1); }
+    .corner-br { bottom: 18px; right: 18px; transform: scale(-1, -1); }
+
+    /* Staggered reveal on page 2 activation */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.9s var(--ease-cinematic), transform 0.9s var(--ease-cinematic);
+    }
+
+    #page-details.is-active .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #page-details.is-active .reveal-1 { transition-delay: 0.25s; }
+    #page-details.is-active .reveal-2 { transition-delay: 0.40s; }
+    #page-details.is-active .reveal-3 { transition-delay: 0.55s; }
+    #page-details.is-active .reveal-4 { transition-delay: 0.72s; }
+    #page-details.is-active .reveal-5 { transition-delay: 0.88s; }
+    #page-details.is-active .reveal-6 { transition-delay: 1.04s; }
+
+    /* Top Premiere Label */
+    .premiere-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 0.85rem;
+    }
+
+    .card-university {
+      font-family: var(--font-display);
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+
+    .card-faculty {
+      font-family: var(--font-serif);
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      font-style: italic;
+      color: var(--ivory-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Main Event Title */
+    .card-event-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5.4vw, 3.35rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1.15;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #F4EFE8 0%, #EAD8AC 56%, #D8B66A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.45rem;
+      filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.7));
+    }
+
+    .card-batch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0.5rem auto 1.9rem;
+      padding: 0.36rem 1.25rem;
+      border: 1px solid rgba(183, 47, 66, 0.55);
+      background: rgba(84, 29, 43, 0.38);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+
+    /* Dramatic Framed Event Date Section */
+    .date-frame {
+      position: relative;
+      margin: 0 auto 2.15rem;
+      padding: 1.5rem 1.25rem;
+      max-width: 540px;
+      background:
+        linear-gradient(135deg, rgba(84, 29, 43, 0.42) 0%, rgba(16, 16, 20, 0.72) 50%, rgba(84, 29, 43, 0.42) 100%);
+      border-top: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+      box-shadow: inset 0 0 36px rgba(183, 47, 66, 0.16);
+    }
+
+    .date-frame::before,
+    .date-frame::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: var(--bg-deep);
+      border: 1px solid var(--gold);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .date-frame::before { top: -6px; }
+    .date-frame::after  { bottom: -6px; }
+
+    .date-label {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 0.5rem;
+    }
+
+    .date-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.18rem, 3vw, 1.78rem);
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      color: var(--ivory);
+      line-height: 1.35;
+      text-shadow: 0 2px 18px rgba(216, 182, 106, 0.25);
+    }
+
+    /* Structured Venue / Time / Organizer Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      max-width: 620px;
+      margin: 0 auto 2rem;
+      text-align: center;
+    }
+
+    .detail-box {
+      padding: 1.15rem 1rem;
+      border: 1px solid rgba(216, 182, 106, 0.18);
+      background: rgba(16, 16, 20, 0.5);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .detail-box:hover {
+      border-color: rgba(216, 182, 106, 0.45);
+      background: rgba(84, 29, 43, 0.22);
+    }
+
+    .detail-box.full-span {
+      grid-column: 1 / -1;
+      border-color: rgba(183, 47, 66, 0.32);
+    }
+
+    .detail-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 0.55rem;
+      color: var(--gold);
+    }
+
+    .detail-label {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-value {
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.2vw, 1.3rem);
+      font-weight: 600;
+      color: var(--ivory);
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+
+    /* Action Bar (Return & Save to Calendar) */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.6rem;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.78rem 1.55rem;
+      background: transparent;
+      border: 1px solid rgba(216, 182, 106, 0.48);
+      color: var(--ivory);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.35s var(--ease-cinematic);
+    }
+
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      border-color: var(--gold);
+      background: rgba(216, 182, 106, 0.12);
+      color: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary-subtle {
+      background: linear-gradient(135deg, rgba(183, 47, 66, 0.58) 0%, rgba(84, 29, 43, 0.85) 100%);
+      border-color: rgba(216, 182, 106, 0.65);
+    }
+
+    .btn-primary-subtle:hover,
+    .btn-primary-subtle:focus-visible {
+      background: linear-gradient(135deg, rgba(183, 47, 66, 0.78) 0%, rgba(84, 29, 43, 0.95) 100%);
+      box-shadow: 0 8px 24px rgba(183, 47, 66, 0.3);
+    }
+
+    .toast-notice {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 95;
+      padding: 0.7rem 1.4rem;
+      background: rgba(16, 16, 20, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s var(--ease-cinematic);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       6. KEYFRAME ANIMATIONS
+       ============================================================ */
+    @keyframes slowZoomBreath {
+      0%   { transform: scale(1); }
+      100% { transform: scale(1.1); }
+    }
+
+    @keyframes spotlightPulse {
+      0%   { opacity: 0.78; transform: translateX(-50%) scale(0.96); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    @keyframes haloBreath {
+      0%   { opacity: 0.65; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes flareReveal {
+      0%   { opacity: 0; width: 0; }
+      100% { opacity: 0.85; width: min(86vw, 760px); }
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUpZoom {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes cinematicCharReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* ============================================================
+       7. RESPONSIVE ADJUSTMENTS
+       ============================================================ */
+    @media (max-width: 640px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .invitation-card {
+        padding: 2rem 1.25rem;
+      }
+
+      .invitation-card::before {
+        inset: 7px;
+      }
+
+      .corner {
+        width: 20px;
+        height: 20px;
+      }
+
+      .corner-tl { top: 13px; left: 13px; }
+      .corner-tr { top: 13px; right: 13px; }
+      .corner-bl { bottom: 13px; left: 13px; }
+      .corner-br { bottom: 13px; right: 13px; }
+
+      .btn-discover {
+        padding: 0.95rem 1.85rem;
+        letter-spacing: 0.2em;
+      }
+
+      .welcome-title {
+        letter-spacing: 0.1em;
+      }
+
+      .card-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .card-actions button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Respect user reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.25s !important;
+      }
+      .welcome-title .char {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Atmospheric visual overlays -->
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="letterbox-frame" aria-hidden="true"></div>
+
+  <!-- Transition Effects Layer (Anamorphic Light Sweep + Veil) -->
+  <div class="light-sweep-veil" id="light-veil" aria-hidden="true"></div>
+  <div class="light-sweep" id="light-sweep" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       PAGE 1: WELCOME PAGE
+       Edit the text inside this section directly if needed.
+       All required details are preserved verbatim.
+       ============================================================ -->
+  <main id="page-welcome" class="page is-active" aria-label="Welcome Page">
+    <div class="welcome-backdrop" aria-hidden="true"></div>
+    <div class="spotlight-cone" aria-hidden="true"></div>
+    <div class="horizon-flare" aria-hidden="true"></div>
+
+    <div class="welcome-content">
+      <!-- Glowing focal crest / emblem behind the title -->
+      <div class="center-glow-orb">
+        <svg class="crest-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" stroke="#D8B66A" stroke-width="1" stroke-opacity="0.55" />
+          <circle cx="60" cy="60" r="46" stroke="#D8B66A" stroke-width="0.75" stroke-dasharray="3 4" stroke-opacity="0.65" />
+          <polygon points="60,12 104,60 60,108 16,60" stroke="#B72F42" stroke-width="1.2" stroke-opacity="0.8" />
+          <polygon points="60,24 92,60 60,96 28,60" stroke="#D8B66A" stroke-width="1" stroke-opacity="0.9" fill="rgba(84,29,43,0.28)" />
+          <!-- Minimal geometric star / torch crest -->
+          <path d="M60 36 L64 56 L84 60 L64 64 L60 84 L56 64 L36 60 L56 56 Z" fill="url(#goldStarGrad)" />
+          <defs>
+            <linearGradient id="goldStarGrad" x1="60" y1="36" x2="60" y2="84" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F6E6BC" />
+              <stop offset="55%" stop-color="#D8B66A" />
+              <stop offset="100%" stop-color="#A67F38" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- EDITABLE: University & Faculty Header -->
+      <p class="eyebrow-university">Rajarata University of Sri Lanka</p>
+      <p class="eyebrow-faculty">Faculty of Management Studies</p>
+
+      <!-- EDITABLE: Main Cinematic Welcome Heading
+           (Vanilla JS animates each letter smoothly on load) -->
+      <h1 class="welcome-title" id="animated-heading" aria-label="Welcome Ceremony">
+        <span class="line" data-text="Welcome">Welcome</span>
+        <span class="line line-gold" data-text="Ceremony">Ceremony</span>
+      </h1>
+
+      <!-- EDITABLE: Batch Subtitle -->
+      <div class="welcome-batch-line">
+        <span class="welcome-batch-text">2025/2026 Batch</span>
+      </div>
+
+      <!-- Navigation CTA to Page 2 -->
+      <div class="cta-wrap">
+        <button type="button" class="btn-discover" id="btn-discover" aria-controls="page-details">
+          <span>Discover Invitation</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <polyline points="14 6 20 12 14 18"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="welcome-footer-cue" aria-hidden="true">
+      Official Digital Invitation
+    </div>
+  </main>
+
+  <!-- ============================================================
+       PAGE 2: INVITATION DETAILS PAGE
+       Designed as a premium film premiere invitation card.
+       All required details are strictly preserved verbatim.
+       ============================================================ -->
+  <section id="page-details" class="page" aria-label="Invitation Details Page" aria-hidden="true">
+    <div class="details-aura" aria-hidden="true"></div>
+
+    <article class="invitation-card">
+      <!-- Ornate Gold Corner Ornaments -->
+      <svg class="corner corner-tl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 30V2H30" stroke="#D8B66A" stroke-width="1.2" />
+        <path d="M7 22V7H22" stroke="#B72F42" stroke-width="0.9" />
+        <circle cx="7" cy="7" r="1.6" fill="#D8B66A" />
+      </svg>
+      <svg class="corner corner-tr" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 30V2H30" stroke="#D8B66A" stroke-width="1.2" />
+        <path d="M7 22V7H22" stroke="#B72F42" stroke-width="0.9" />
+        <circle cx="7" cy="7" r="1.6" fill="#D8B66A" />
+      </svg>
+      <svg class="corner corner-bl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 30V2H30" stroke="#D8B66A" stroke-width="1.2" />
+        <path d="M7 22V7H22" stroke="#B72F42" stroke-width="0.9" />
+        <circle cx="7" cy="7" r="1.6" fill="#D8B66A" />
+      </svg>
+      <svg class="corner corner-br" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 30V2H30" stroke="#D8B66A" stroke-width="1.2" />
+        <path d="M7 22V7H22" stroke="#B72F42" stroke-width="0.9" />
+        <circle cx="7" cy="7" r="1.6" fill="#D8B66A" />
+      </svg>
+
+      <!-- EDITABLE: Premiere Kicker & Institution Titles -->
+      <p class="premiere-kicker reveal-item reveal-1">You Are Cordially Invited</p>
+      <h2 class="card-university reveal-item reveal-1">Rajarata University of Sri Lanka</h2>
+      <p class="card-faculty reveal-item reveal-2">Faculty of Management Studies</p>
+
+      <!-- EDITABLE: Event Name & Batch -->
+      <h1 class="card-event-title reveal-item reveal-2">Welcome Ceremony</h1>
+      <div class="card-batch-badge reveal-item reveal-3">2025/2026 Batch</div>
+
+      <!-- EDITABLE: Dramatic Framed Event Date Section -->
+      <div class="date-frame reveal-item reveal-4">
+        <p class="date-label">Date</p>
+        <p class="date-value">Tuesday, 29th of December 2026</p>
+      </div>
+
+      <!-- EDITABLE: Time, Venue, and Organizer Hierarchy -->
+      <div class="details-grid reveal-item reveal-5">
+        <div class="detail-box">
+          <div class="detail-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <p class="detail-label">Time</p>
+          <p class="detail-value">8.30 a.m.</p>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <p class="detail-label">Venue</p>
+          <p class="detail-value">Main Students’ Centre, Students’ Union</p>
+        </div>
+
+        <div class="detail-box full-span">
+          <div class="detail-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <p class="detail-label">Organizer</p>
+          <p class="detail-value">Faculty of Management Studies, Rajarata University of Sri Lanka</p>
+        </div>
+      </div>
+
+      <!-- Subtle Page Controls -->
+      <div class="card-actions reveal-item reveal-6">
+        <button type="button" class="btn-secondary" id="btn-back" aria-controls="page-welcome">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="20" y1="12" x2="4" y2="12"></line>
+            <polyline points="10 6 4 12 10 18"></polyline>
+          </svg>
+          <span>Return</span>
+        </button>
+
+        <button type="button" class="btn-secondary btn-primary-subtle" id="btn-save-date">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Add to Calendar</span>
+        </button>
+      </div>
+    </article>
+  </section>
+
+  <!-- In-page Toast Notification (no browser alerts) -->
+  <div id="toast" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <!-- ============================================================
+       VANILLA JAVASCRIPT
+       1. Editable event data (used for the Add to Calendar .ics download)
+       2. Cinematic letter-by-letter heading animation
+       3. Floating atmospheric dust particles canvas
+       4. Cinematic zoom & light sweep page transitions
+       ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------
+         EDITABLE CALENDAR EVENT CONFIGURATION
+         Keep these synchronized with the HTML text above.
+         ---------------------------------------------------------- */
+      const EVENT_DATA = {
+        university: 'Rajarata University of Sri Lanka',
+        faculty: 'Faculty of Management Studies',
+        batch: '2025/2026 Batch',
+        event: 'Welcome Ceremony',
+        dateText: 'Tuesday, 29th of December 2026',
+        timeText: '8.30 a.m.',
+        venue: 'Main Students’ Centre, Students’ Union',
+        organizer: 'Faculty of Management Studies, Rajarata University of Sri Lanka',
+        // Local Sri Lanka time (UTC+05:30): 2026-12-29 08:30 AM -> 12:30 PM
+        icsStart: '20261229T083000',
+        icsEnd: '20261229T123000'
+      };
+
+      const welcomePage = document.getElementById('page-welcome');
+      const detailsPage = document.getElementById('page-details');
+      const discoverBtn = document.getElementById('btn-discover');
+      const backBtn = document.getElementById('btn-back');
+      const saveDateBtn = document.getElementById('btn-save-date');
+      const lightSweep = document.getElementById('light-sweep');
+      const lightVeil = document.getElementById('light-veil');
+      const toastEl = document.getElementById('toast');
+
+      let isTransitioning = false;
+      let toastTimer = null;
+
+      /* ----------------------------------------------------------
+         1. CINEMATIC TEXT REVEAL (Welcome Heading)
+         Splits each line into individual characters with stagger.
+         ---------------------------------------------------------- */
+      function initCinematicHeading() {
+        const heading = document.getElementById('animated-heading');
+        if (!heading) return;
+
+        const lines = heading.querySelectorAll('.line');
+        let delayIndex = 0;
+
+        lines.forEach((line) => {
+          const text = line.getAttribute('data-text') || line.textContent.trim();
+          line.textContent = '';
+
+          Array.from(text).forEach((char) => {
+            const span = document.createElement('span');
+            span.className = 'char';
+            span.textContent = char === ' ' ? '\u00A0' : char;
+            // Start after eyebrow fade-up begins
+            const delaySec = 0.72 + delayIndex * 0.055;
+            span.style.animationDelay = `${delaySec.toFixed(3)}s`;
+            line.appendChild(span);
+            delayIndex += 1;
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------
+         2. FLOATING ATMOSPHERIC DUST PARTICLES (HTML5 Canvas)
+         Renders soft antique-gold & warm-white floating motes.
+         ---------------------------------------------------------- */
+      function initDustParticles() {
+        const canvas = document.getElementById('dust-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        let animFrameId = null;
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createParticles() {
+          const count = Math.min(72, Math.max(30, Math.floor((width * height) / 22000)));
+          particles = [];
+          for (let i = 0; i < count; i++) {
+            const isGold = Math.random() < 0.62;
+            particles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: Math.random() * 1.9 + 0.45,
+              vx: (Math.random() - 0.5) * 0.24,
+              vy: -Math.random() * 0.34 - 0.08,
+              alpha: Math.random() * 0.52 + 0.14,
+              twinkleSpeed: Math.random() * 0.015 + 0.005,
+              twinklePhase: Math.random() * Math.PI * 2,
+              color: isGold ? '216, 182, 106' : '244, 239, 232'
+            });
+          }
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.twinklePhase += p.twinkleSpeed;
+
+            // Wrap seamlessly around viewport edges
+            if (p.y < -10) {
+              p.y = height + 10;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+
+            const pulse = 0.6 + 0.4 * Math.sin(p.twinklePhase);
+            const currentAlpha = p.alpha * pulse;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.color}, ${currentAlpha.toFixed(3)})`;
+            ctx.shadowBlur = p.r * 5;
+            ctx.shadowColor = `rgba(${p.color}, ${(currentAlpha * 0.7).toFixed(3)})`;
+            ctx.fill();
+          }
+
+          ctx.shadowBlur = 0;
+          if (!prefersReduced) {
+            animFrameId = window.requestAnimationFrame(render);
+          }
+        }
+
+        resizeCanvas();
+        createParticles();
+        render();
+
+        window.addEventListener('resize', () => {
+          resizeCanvas();
+          createParticles();
+          if (prefersReduced) render();
+        });
+
+        window.addEventListener('beforeunload', () => {
+          if (animFrameId !== null) window.cancelAnimationFrame(animFrameId);
+        });
+      }
+
+      /* ----------------------------------------------------------
+         3. CINEMATIC ZOOM & LIGHT SWEEP PAGE TRANSITION
+         Switches cleanly between Welcome Page & Invitation Details.
+         ---------------------------------------------------------- */
+      function triggerLightSweep() {
+        lightSweep.classList.remove('sweeping');
+        void lightSweep.offsetWidth; // Reflow to restart keyframe cleanly
+        lightSweep.classList.add('sweeping');
+      }
+
+      function switchPage(fromPage, toPage, updateHash) {
+        if (isTransitioning || toPage.classList.contains('is-active')) return;
+        isTransitioning = true;
+
+        // 1. Begin cinematic zoom-out & anamorphic light sweep
+        fromPage.classList.add('is-zooming-out');
+        lightVeil.classList.add('active');
+        triggerLightSweep();
+
+        // 2. Swap active page near the peak of the light sweep
+        window.setTimeout(() => {
+          fromPage.classList.remove('is-active', 'is-zooming-out');
+          fromPage.setAttribute('aria-hidden', 'true');
+
+          if (toPage === detailsPage) {
+            detailsPage.scrollTop = 0;
+          }
+
+          toPage.classList.add('is-active');
+          toPage.setAttribute('aria-hidden', 'false');
+          lightVeil.classList.remove('active');
+
+          if (updateHash) {
+            try {
+              window.history.replaceState(null, '', toPage === detailsPage ? '#details' : '#welcome');
+            } catch (e) {
+              // Ignore history errors inside restricted sandboxes
+            }
+          }
+        }, 420);
+
+        // 3. Clean up sweep state once transition completes
+        window.setTimeout(() => {
+          lightSweep.classList.remove('sweeping');
+          isTransitioning = false;
+        }, 1200);
+      }
+
+      /* ----------------------------------------------------------
+         4. TOAST NOTIFICATION & CALENDAR (.ICS) DOWNLOAD
+         ---------------------------------------------------------- */
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 3200);
+      }
+
+      function downloadCalendarInvite() {
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Rajarata University of Sri Lanka//Welcome Ceremony//EN',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          'DTSTART:' + EVENT_DATA.icsStart,
+          'DTEND:' + EVENT_DATA.icsEnd,
+          'SUMMARY:' + EVENT_DATA.event + ' - ' + EVENT_DATA.batch,
+          'LOCATION:' + EVENT_DATA.venue,
+          'DESCRIPTION:' + EVENT_DATA.faculty + '\\n' + EVENT_DATA.university + '\\n' + EVENT_DATA.batch,
+          'ORGANIZER;CN=' + EVENT_DATA.organizer + ':MAILTO:info@rjt.ac.lk',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        try {
+          const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Welcome-Ceremony-2025-2026-Batch.ics';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Calendar invite downloaded (.ics)');
+        } catch (err) {
+          showToast('Tuesday, 29th of December 2026 • 8.30 a.m.');
+        }
+      }
+
+      /* ----------------------------------------------------------
+         5. EVENT LISTENERS & INITIALIZATION
+         ---------------------------------------------------------- */
+      discoverBtn.addEventListener('click', () => {
+        switchPage(welcomePage, detailsPage, true);
+      });
+
+      backBtn.addEventListener('click', () => {
+        switchPage(detailsPage, welcomePage, true);
+      });
+
+      saveDateBtn.addEventListener('click', downloadCalendarInvite);
+
+      // Keyboard shortcut: Escape returns to Welcome Page
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && detailsPage.classList.contains('is-active')) {
+          switchPage(detailsPage, welcomePage, true);
+        }
+      });
+
+      // Initialize animations
+      initCinematicHeading();
+      initDustParticles();
+
+      // Open directly on Invitation Details if URL hash is #details
+      if (window.location.hash === '#details') {
+        welcomePage.classList.remove('is-active');
+        welcomePage.setAttribute('aria-hidden', 'true');
+        detailsPage.classList.add('is-active');
+        detailsPage.setAttribute('aria-hidden', 'false');
+      } else {
+        detailsPage.setAttribute('aria-hidden', 'true');
+      }
+    })();
+  </script>
+</body>
+</html>
